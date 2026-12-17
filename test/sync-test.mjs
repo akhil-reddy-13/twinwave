@@ -19,20 +19,19 @@ try {
   }
   await host.goto(URL);
   await host.click('#hostBtn');
-  await host.waitForFunction(() => /^[A-Z0-9]{4}$/.test(document.querySelector('#roomCode').textContent), { timeout: 20000 });
-  const code = await host.$eval('#roomCode', (e) => e.textContent);
+  await host.waitForFunction(() => /^[A-Z0-9]{4}$/.test(document.querySelector('.roomCode').textContent), { timeout: 20000 });
+  const code = await host.$eval('.roomCode', (e) => e.textContent);
   console.log('room', code);
   const input = await host.$('#fileIn');
   await input.uploadFile(path.resolve('clicks.wav'));
-  await host.waitForFunction(() => document.querySelector('#srcStatus').textContent.startsWith('Live'));
+  await host.waitForFunction(() => !document.querySelector('#hud').classList.contains('hidden'));
 
   await guest.goto(`${URL}/?join=${code}`);
-  await guest.type('#joinName', 'Bro');
-  await guest.click('#joinForm button');
-  await guest.waitForFunction(() => document.querySelector('#guestStatus').textContent.startsWith('Locked'), { timeout: 20000 });
-  console.log('guest:', await guest.$eval('#guestStatus', (e) => e.textContent));
-  console.log('host devices:', await host.$eval('#devices', (e) => e.innerText.replace(/\n/g, ' | ')));
-  console.log('guest role (split default):', await guest.$eval('#guestRole', (e) => e.textContent), ' host role:', await host.$eval('#roleBig', (e) => e.textContent));
+    await guest.click('#joinForm button');
+  await guest.waitForFunction(() => document.querySelector('#roomPillText').textContent.includes('in sync'), { timeout: 20000 });
+  console.log('guest:', await guest.$eval('#roomPillText', (e) => e.textContent));
+  console.log('host devices:', await host.$eval('#setup .guests', (e) => e.textContent));
+  console.log('guest role (split default):', await guest.$eval('#rolePill', (e) => e.textContent), ' host role:', await host.$eval('#rolePill', (e) => e.textContent));
 
   await host.click('[data-mode="mirror"]');
   await sleep(2500);
@@ -73,9 +72,9 @@ try {
   await host.click('[data-mode="split"]');
   await host.click('[data-fader="beat"]'); await sleep(1500);
   await host.click('[data-fader="sweep"]'); await sleep(1500);
-  await host.click('[data-vis="synthwave"]'); await sleep(500);
+  await host.evaluate(() => document.querySelector('[data-vis="synthwave"]').click()); await sleep(500);
   console.log('guest vis preset:', await guest.evaluate(() => document.querySelector('#visChips .on')?.dataset.vis));
-  console.log('guest role after split:', await guest.$eval('#guestRole', (e) => e.textContent));
+  console.log('guest role after split:', await guest.$eval('#rolePill', (e) => e.textContent));
   await host.screenshot({ path: 'host.png' });
   await guest.screenshot({ path: 'guest.png' });
 } finally {

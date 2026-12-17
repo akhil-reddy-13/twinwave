@@ -13,12 +13,11 @@ The visualizer is one three.js scene split across every screen (`camera.setViewO
 
 ## Use it
 
-1. **Host:** click *Host a room*, then pick an audio source:
-   - **Spotify tab** (Chrome/Edge): pick the open.spotify.com tab and keep *Also share tab audio* on. The tab is muted locally and plays through Twinwave instead.
-   - **BlackHole / input** (no screen-share): `brew install blackhole-2ch`, set macOS sound output to *BlackHole 2ch*, and play the Spotify app. In Twinwave, set *Play on* to your real speakers.
-   - **Test file**: any audio file.
-2. **Other laptops:** open the join link (or type the 4-letter code) on the same Wi-Fi.
-3. Optional: **Auto-calibrate** uses the host's mic to hear a click from each laptop and trims any leftover speaker/Bluetooth delay.
+1. **Host:** click *Start a room*, open Spotify in another Chrome tab, click *Connect Spotify tab*, pick the Spotify tab, and click *Share*. Only the audio is used, and nothing needs installing.
+2. **Other laptop:** on the same Wi-Fi, open the site and enter the 4-letter code (or use *Copy link*).
+3. Use the bottom bar to pick a mode (Same, Bass + Treble, Left + Right, Voice + Beat) and a motion (Still, Bounce, Sweep). Hold *DROP* or the space bar to cut the bass. The gear icon opens everything else.
+
+To use the Spotify desktop app instead, use the BlackHole option under "Using the Spotify app or another source?". That needs `brew install blackhole-2ch`.
 
 ## How the sync works
 

@@ -28,7 +28,8 @@ export class Engine {
     this.clockOffset = 0; // hostPerf - localPerf (0 on host)
     this.bufferMs = 300;
     this.role = 'full';
-    this.crossover = 250;
+    this.crossover = 350;
+    this.laptopBass = true;
     this.stats = {};
     this.onStats = null;
     this.lastChunkHeadroom = [];
@@ -84,7 +85,25 @@ export class Engine {
     // bass / treble: LR4 crossover
     const lp = lr4(ctx, 'lowpass', this.crossover);
     const hp = lr4(ctx, 'highpass', this.crossover);
-    src.connect(lp.input); lp.output.connect(out('bass'));
+    const bassOut = out('bass');
+    src.connect(lp.input); lp.output.connect(bassOut);
+    // Laptop bass: laptop speakers can't play much below ~150 Hz, so add faint
+    // overtones of the bass notes. The ear fills in the missing low note.
+    const deep = lr4(ctx, 'lowpass', 160);
+    src.connect(deep.input);
+    const drive = ctx.createGain(); drive.gain.value = 4;
+    const shaper = ctx.createWaveShaper();
+    const curve = new Float32Array(2048);
+    for (let i = 0; i < curve.length; i++) { const x = (i / (curve.length - 1)) * 2 - 1; curve[i] = Math.tanh(2.5 * x) * 0.7 + 0.45 * x * x; }
+    shaper.curve = curve; shaper.oversample = '2x';
+    const hHP = lr4(ctx, 'highpass', 170);
+    const hLP = lr4(ctx, 'lowpass', 900);
+    this.enhance = ctx.createGain(); this.enhance.gain.value = this.laptopBass ? 0.5 : 0;
+    deep.output.connect(drive); drive.connect(shaper); shaper.connect(hHP.input); hHP.output.connect(hLP.input); hLP.output.connect(this.enhance);
+    this.enhance.connect(bassOut);
+    // also lift the low-mids a little so the bass laptop isn't drowned out
+    this.bassLift = ctx.createGain(); this.bassLift.gain.value = this.laptopBass ? 1.4 : 1;
+    bassOut.disconnect(); bassOut.connect(this.bassLift); this.bassLift.connect(this.roleOut);
     src.connect(hp.input); hp.output.connect(out('treble'));
     this.xoverFilters.push(...lp.filters, ...hp.filters);
 
@@ -198,6 +217,13 @@ export class Engine {
     f.cancelScheduledValues(t);
     if (on) { f.setValueAtTime(Math.max(10, f.value), t); f.exponentialRampToValueAtTime(700, t + 0.6); }
     else { f.setValueAtTime(10, t); }
+  }
+  setLaptopBass(on) {
+    this.laptopBass = on;
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.enhance.gain.setTargetAtTime(on ? 0.5 : 0, t, 0.05);
+    this.bassLift.gain.setTargetAtTime(on ? 1.4 : 1, t, 0.05);
   }
   setVolume(v) { if (this.ctx) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.03); }
   setMuted(on, sharedAt) {

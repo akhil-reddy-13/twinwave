@@ -43,9 +43,10 @@ export class Capture {
   async fromTab() {
     this.stop();
     const stream = await navigator.mediaDevices.getDisplayMedia({
-      video: true,
+      video: { displaySurface: 'browser' },
       audio: { ...RAW, suppressLocalAudioPlayback: true },
       preferCurrentTab: false,
+      monitorTypeSurfaces: 'exclude',
       selfBrowserSurface: 'exclude',
       surfaceSwitching: 'include',
       systemAudio: 'include',
@@ -53,7 +54,7 @@ export class Capture {
     const audio = stream.getAudioTracks();
     if (!audio.length) {
       stream.getTracks().forEach((t) => t.stop());
-      throw new Error('No audio in that share. Pick a Chrome tab and leave "Also share tab audio" switched on.');
+      throw new Error('No sound came through. Pick the Spotify tab (under Chrome Tab) and keep "Also share tab audio" on.');
     }
     // We only want sound. Dropping the video track keeps the audio flowing.
     stream.getVideoTracks().forEach((t) => t.stop());
