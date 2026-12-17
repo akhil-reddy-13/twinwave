@@ -119,9 +119,9 @@ export class Engine {
 
     // mid = (L+R)/2, side = (L-R)/2
     const mid = ctx.createGain(); mid.gain.value = 0.5; mid.channelCount = 1; mid.channelCountMode = 'explicit'; mid.channelInterpretation = 'discrete';
-    // Down-mixing stereo->mono with 'speakers' interpretation already averages; use a merger to sum exactly.
+    // A one-input merger sums both connections into a single channel.
     const midSum = ctx.createChannelMerger(1);
-    split.connect(midSum, 0, 0); split.connect(midSum, 1, 0); // merger input sums both connections
+    split.connect(midSum, 0, 0); split.connect(midSum, 1, 0);
     midSum.connect(mid);
     const sideL = ctx.createGain(); sideL.gain.value = 0.5;
     const sideRneg = ctx.createGain(); sideRneg.gain.value = -0.5;

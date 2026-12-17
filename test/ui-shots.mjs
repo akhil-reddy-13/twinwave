@@ -1,7 +1,7 @@
 import puppeteer from 'puppeteer-core';
 import path from 'node:path';
-const URL = 'http://localhost:4317';
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const URL = process.env.TW_URL || 'http://localhost:4317';
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const args = ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const vp = { width: 1280, height: 800 };
