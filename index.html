@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Twinwave</title>
+  <meta name="description" content="Sync your laptops into one speaker system. Split the bass and treble, sweep the sound across the room, and share one visualizer across both screens." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Cpath d='M4 18c3 0 3-8 6-8s3 12 6 12 3-12 6-12 3 8 6 8' fill='none' stroke='%23a78bfa' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <!-- Landing -->
+  <section id="landing" class="screen">
+    <div class="landing-card">
+      <div class="logo big">TWIN<span>WAVE</span></div>
+      <p class="tagline">Two laptops, one speaker system. Bass on one, treble on the other, and the visuals stretch across both screens.</p>
+      <button id="hostBtn" class="btn primary wide">Host a room</button>
+      <div class="or"><span>or join one</span></div>
+      <form id="joinForm" class="join-row">
+        <input id="joinCode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        <input id="joinName" maxlength="20" placeholder="Your name" autocomplete="off" />
+        <button class="btn" type="submit">Join</button>
+      </form>
+      <p id="landingErr" class="err"></p>
+      <details class="how">
+        <summary>How it works</summary>
+        <ol>
+          <li>One laptop hosts and captures the music (a Spotify tab, or the Spotify app through BlackHole).</li>
+          <li>The other laptops join with the 4-letter code on the same Wi-Fi.</li>
+          <li>Every laptop plays each slice of audio at the same shared-clock moment, a few hundred ms after capture, so they stay locked together.</li>
+          <li>Each laptop applies its own filter: bass, treble, left, right, vocals, or beat.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- Live (host + guest share this) -->
+  <section id="live" class="screen hidden">
+    <div class="topbar">
+      <div class="logo">TWIN<span>WAVE</span></div>
+      <div id="roomChip" class="chip"></div>
+      <div id="roleBig" class="role-big"></div>
+    </div>
+
+    <aside id="panel" class="panel">
+      <!-- HOST ONLY -->
+      <div class="host-only">
+        <div class="card">
+          <div class="label">Room</div>
+          <div class="room-row">
+            <div id="roomCode" class="room-code">····</div>
+            <button id="copyLink" class="btn small">Copy link</button>
+          </div>
+          <div id="devices" class="devices"></div>
+          <div class="row gap">
+            <button id="swapBtn" class="btn small">⇄ Swap sides</button>
+            <button id="calBtn" class="btn small">◎ Auto-calibrate</button>
+          </div>
+          <p id="calMsg" class="hint"></p>
+        </div>
+
+        <div class="card">
+          <div class="label">Audio source</div>
+          <div class="seg" id="srcSeg">
+            <button data-src="tab">Spotify tab</button>
+            <button data-src="input">BlackHole / input</button>
+            <button data-src="file">Test file</button>
+          </div>
+          <div id="srcStatus" class="status off">No audio connected</div>
+          <div id="inputOpts" class="hidden">
+            <label class="field">Input <select id="inputSel"></select></label>
+            <label class="field">Play on <select id="outputSel"></select></label>
+            <p id="bhHint" class="hint"></p>
+          </div>
+          <p id="tabHint" class="hint hidden">Pick the open.spotify.com tab and leave <b>Also share tab audio</b> on. The tab goes quiet, and the music plays from here, in sync with everyone else.</p>
+          <input id="fileIn" type="file" accept="audio/*" class="hidden" />
+        </div>
+
+        <div class="card">
+          <div class="label">Mode</div>
+          <div class="modes" id="modes">
+            <button data-mode="mirror"><b>Mirror</b><span>Full song everywhere</span></button>
+            <button data-mode="split"><b>Bass | Treble</b><span>DJ crossover</span></button>
+            <button data-mode="wide"><b>Wide stereo</b><span>Left | Right</span></button>
+            <button data-mode="vocals"><b>Vocals | Beat</b><span>Voice vs. drums</span></button>
+          </div>
+          <label id="xoverRow" class="field slider">Crossover <input id="xover" type="range" min="80" max="1200" step="10" /><output id="xoverOut"></output></label>
+        </div>
+
+        <div class="card">
+          <div class="label">Crossfader</div>
+          <div class="seg" id="faderSeg">
+            <button data-fader="off">Off</button>
+            <button data-fader="manual">Manual</button>
+            <button data-fader="beat">On beat</button>
+            <button data-fader="sweep">Sweep</button>
+          </div>
+          <div class="fader-wrap" id="faderWrap">
+            <span class="fl" id="faderL">YOU</span>
+            <input id="fader" type="range" min="0" max="1" step="0.001" value="0.5" />
+            <span class="fr" id="faderR">THEM</span>
+          </div>
+          <label id="beatRow" class="field slider hidden">Flip every <input id="beatEvery" type="range" min="1" max="8" step="1" value="2" /><output id="beatOut"></output></label>
+          <label id="sweepRow" class="field slider hidden">Sweep time <input id="sweepSec" type="range" min="1" max="16" step="0.5" value="4" /><output id="sweepOut"></output></label>
+        </div>
+
+        <div class="card">
+          <button id="dropBtn" class="drop">HOLD TO CUT BASS <small>(or hold space)</small></button>
+        </div>
+      </div>
+
+      <!-- GUEST ONLY -->
+      <div class="guest-only">
+        <div class="card">
+          <div class="label">This laptop plays</div>
+          <div id="guestRole" class="guest-role">—</div>
+          <div id="guestStatus" class="status">Connecting…</div>
+        </div>
+      </div>
+
+      <!-- BOTH -->
+      <div class="card">
+        <div class="label">Visualizer</div>
+        <div class="chips" id="visChips"></div>
+      </div>
+
+      <div class="card">
+        <div class="label">This device</div>
+        <label class="field slider">Volume <input id="vol" type="range" min="0" max="1.5" step="0.01" value="1" /><output id="volOut"></output></label>
+        <label class="field slider">Sync trim <input id="trim" type="range" min="-250" max="250" step="1" value="0" /><output id="trimOut"></output></label>
+        <label class="field slider host-only">Buffer <input id="buffer" type="range" min="120" max="900" step="10" value="300" /><output id="bufferOut"></output></label>
+        <label class="field guest-only" id="guestOutRow">Play on <select id="guestOutSel"></select></label>
+        <div id="syncStats" class="stats"></div>
+      </div>
+
+      <div class="row gap foot">
+        <button id="fsBtn" class="btn small">⛶ Fullscreen</button>
+        <button id="hideBtn" class="btn small">Hide panel (H)</button>
+      </div>
+    </aside>
+
+    <button id="showBtn" class="show-btn hidden">☰</button>
+    <div id="toast" class="toast"></div>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "twinwave",
+  "version": "1.0.0",
+  "description": "Sync laptops into one speaker system: split bass/treble, sweep sound across the room, shared visualizer.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:sync": "node test/sync-test.mjs"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "peerjs": "^1.5.5",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.19.0",
+    "vite": "^8.4.4"
+  },
+  "private": true
+}
